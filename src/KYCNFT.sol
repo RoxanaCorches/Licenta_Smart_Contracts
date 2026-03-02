@@ -11,19 +11,19 @@ contract KYCNFT is ERC721, Ownable {
 
     constructor() ERC721("KYCNFT", "KYC") Ownable(msg.sender) {}
 
-    function mint() external {
-        require(!hasMinted[msg.sender], "Already minted");
+    function mint(address to) external onlyOwner() {
+        require(!hasMinted[to], "Already minted");
         tokenId++;
-        _safeMint(msg.sender, tokenId);
-        hasMinted[msg.sender] = true;
+        _safeMint(to, tokenId);
+        hasMinted[to] = true;
     }
 
-    function _update(address to, uint256 tokenId,address auth) internal override returns (address) {
-        address from = _ownerOf(tokenId);
+    function _update(address to, uint256 _tokenId, address auth) internal override returns (address) {
+        address from = _ownerOf(_tokenId);
 
         if (from != address(0) && to != address(0)) {
             revert("Soulbound NFT: transfer not allowed");
         }
-        return super._update(to, tokenId, auth);
+        return super._update(to, _tokenId, auth);
     }
 }
